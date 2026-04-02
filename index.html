@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Convention Radar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">Convention collective</span>
+          <h1>Choisis ta convention et repère vite les points à vérifier</h1>
+          <p class="hero-text">
+            Une première version simple, jolie et pratique pour rechercher un maximum de conventions collectives,
+            ouvrir la source officielle Légifrance et garder tes propres notes de vigilance.
+          </p>
+          <div class="hero-actions">
+            <a class="primary-link" href="#explorer">Explorer les conventions</a>
+            <a class="secondary-link" href="#sources">Voir les sources</a>
+          </div>
+        </div>
+        <div class="hero-panel">
+          <div class="stat-card">
+            <span class="stat-label">Conventions chargées</span>
+            <strong id="convention-count">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Source principale</span>
+            <strong>DILA / Légifrance</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Usage</span>
+            <strong>Recherche + notes perso</strong>
+          </div>
+        </div>
+      </header>
+
+      <main class="layout" id="explorer">
+        <section class="panel panel-list">
+          <div class="panel-top">
+            <div>
+              <h2>Base des conventions</h2>
+              <p>Recherche directe par nom, sigle, activité ou numéro IDCC.</p>
+            </div>
+            <span id="status-badge" class="status-badge">Chargement...</span>
+          </div>
+
+          <label class="search-box">
+            <span>Rechercher</span>
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Ex : métallurgie, syntec, 1486, boulangerie"
+              autocomplete="off"
+            />
+          </label>
+
+          <div class="search-tools">
+            <label class="sort-box">
+              <span>Trier</span>
+              <select id="sort-select">
+                <option value="relevance">Pertinence</option>
+                <option value="effectif">Popularité</option>
+                <option value="alpha">A à Z</option>
+                <option value="date">Plus récent</option>
+              </select>
+            </label>
+            <button id="clear-search" class="ghost-button" type="button">Effacer</button>
+          </div>
+
+          <div id="search-presets" class="preset-list"></div>
+          <div id="search-suggestions" class="search-suggestions hidden"></div>
+
+          <div class="quick-filters" id="quick-filters"></div>
+
+          <div class="results-meta">
+            <strong id="results-count">0 résultat</strong>
+            <span id="results-hint">Sélectionne une convention pour voir le détail.</span>
+          </div>
+
+          <div id="convention-list" class="convention-list" role="listbox" aria-label="Liste des conventions"></div>
+        </section>
+
+        <section class="panel panel-detail">
+          <div id="empty-state" class="empty-state">
+            <h2>Sélectionne une convention</h2>
+            <p>
+              Le détail affiche l'IDCC, le lien officiel, l'effectif indicatif quand il est disponible, et une
+              checklist de vigilance issue de sources publiques.
+            </p>
+          </div>
+
+          <article id="detail-view" class="detail-view hidden" aria-live="polite">
+            <div class="detail-header">
+              <div>
+                <span class="eyebrow" id="detail-idcc">IDCC</span>
+                <h2 id="detail-title"></h2>
+                <p id="detail-short-title" class="detail-subtitle"></p>
+              </div>
+              <a id="detail-link" class="primary-link" href="/" target="_blank" rel="noreferrer">
+                Ouvrir sur Légifrance
+              </a>
+            </div>
+
+            <div class="info-grid">
+              <div class="info-card">
+                <span>Numéro IDCC</span>
+                <strong id="detail-num"></strong>
+              </div>
+              <div class="info-card">
+                <span>Date de publication</span>
+                <strong id="detail-date"></strong>
+              </div>
+              <div class="info-card">
+                <span>Effectif indicatif</span>
+                <strong id="detail-effectif"></strong>
+              </div>
+              <div class="info-card">
+                <span>Texte de base</span>
+                <strong id="detail-texte-base"></strong>
+              </div>
+            </div>
+
+            <section class="subpanel">
+              <div class="subpanel-top">
+                <div>
+                  <h3>Fiche concrète</h3>
+                  <p>Résumé direct du champ officiel, des activités citées et des termes reconnus pour cette convention.</p>
+                </div>
+              </div>
+              <div class="profile-summary" id="profile-summary"></div>
+              <div class="profile-block">
+                <strong class="profile-label">Activités citées</strong>
+                <div class="profile-tags" id="profile-activities"></div>
+              </div>
+              <div class="profile-block">
+                <strong class="profile-label">Termes reconnus</strong>
+                <div class="profile-tags" id="profile-aliases"></div>
+              </div>
+              <p class="profile-source-note" id="profile-source-note"></p>
+            </section>
+
+            <section class="subpanel">
+              <div class="subpanel-top">
+                <div>
+                  <h3>Checklist de vigilance</h3>
+                  <p>Ces points sont formulés comme des vérifications à faire dans le texte officiel, pas comme des réponses automatiques.</p>
+                </div>
+                <button id="copy-summary" class="ghost-button" type="button">Copier le résumé</button>
+              </div>
+              <div id="checklist" class="checklist"></div>
+            </section>
+
+            <section class="subpanel">
+              <div class="subpanel-top">
+                <div>
+                  <h3>Mes notes</h3>
+                  <p>Ajoute tes observations, points intéressants, alertes ou avantages. Les notes restent dans ton navigateur.</p>
+                </div>
+              </div>
+
+              <form id="note-form" class="note-form">
+                <label>
+                  <span>Type</span>
+                  <select id="note-type">
+                    <option value="A vérifier">À vérifier</option>
+                    <option value="Avantage">Avantage</option>
+                    <option value="Alerte">Alerte</option>
+                  </select>
+                </label>
+                <label class="note-textarea">
+                  <span>Note</span>
+                  <textarea id="note-text" rows="4" placeholder="Ex : vérifier les minima conventionnels, la prévoyance, les congés, le préavis..."></textarea>
+                </label>
+                <button class="primary-button" type="submit">Enregistrer la note</button>
+              </form>
+
+              <div id="notes-list" class="notes-list"></div>
+            </section>
+          </article>
+        </section>
+      </main>
+
+      <section class="sources-panel" id="sources">
+        <div class="panel-top">
+          <div>
+            <h2>Sources vérifiées</h2>
+            <p>Le site s'appuie sur des sources publiques pour éviter les affirmations au hasard.</p>
+          </div>
+        </div>
+        <div id="sources-list" class="sources-list"></div>
+      </section>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
